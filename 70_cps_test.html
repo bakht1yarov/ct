@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click Speed Test (CPS)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Russo+One&display=swap');
+
+        body {
+            background-color: #1e272e;
+            color: #d2dae2;
+            font-family: 'Russo One', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+
+        h1 { margin-bottom: 5px; color: #ff3f34;}
+        p { margin-top: 0; color: #808e9b; margin-bottom: 30px;}
+
+        .click-area {
+            width: 400px;
+            height: 300px;
+            background: #ffc048;
+            border-radius: 15px;
+            border: 8px solid #ffa801;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #1e272e;
+            box-shadow: 0 10px 0 #ffa801;
+            transition: transform 0.05s, box-shadow 0.05s;
+        }
+
+        .click-area:active {
+            transform: translateY(10px);
+            box-shadow: 0 0 0 #ffa801;
+        }
+
+        .click-text { font-size: 2rem; margin: 0; }
+        .click-subtext { font-size: 1rem; opacity: 0.8; margin-top: 10px;}
+
+        .stats {
+            display: flex;
+            gap: 50px;
+            margin-top: 40px;
+        }
+
+        .stat-box {
+            background: #485460;
+            padding: 20px 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-val { font-size: 2.5rem; color: #0fbcf9; margin-bottom: 5px;}
+        .stat-label { color: #d2dae2; font-size: 0.9rem;}
+
+    </style>
+</head>
+<body>
+
+    <h1>CPS TESTER</h1>
+    <p>How many times can you click in 10 seconds?</p>
+
+    <div class="click-area" id="clickArea">
+        <h2 class="click-text" id="mainText">CLICK TO START</h2>
+        <p class="click-subtext" id="subText">Timer starts on first click!</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box">
+            <div class="stat-val" id="timer">10.0</div>
+            <div class="stat-label">Seconds Left</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val" id="clicks">0</div>
+            <div class="stat-label">Total Clicks</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val" id="cps">0.00</div>
+            <div class="stat-label">CPS</div>
+        </div>
+    </div>
+
+    <script>
+        const clickArea = document.getElementById('clickArea');
+        const mainText = document.getElementById('mainText');
+        const subText = document.getElementById('subText');
+        const timerEl = document.getElementById('timer');
+        const clicksEl = document.getElementById('clicks');
+        const cpsEl = document.getElementById('cps');
+
+        const duration = 10;
+        let clicks = 0;
+        let isPlaying = false;
+        let isEnded = false;
+        let startTime;
+        let interval;
+
+        clickArea.addEventListener('mousedown', () => {
+            if (isEnded) {
+                // Restart
+                reset();
+                return;
+            }
+
+            if (!isPlaying) {
+                // Start
+                isPlaying = true;
+                startTime = Date.now();
+                mainText.innerText = 'CLICK!';
+                subText.innerText = '';
+                
+                interval = setInterval(updateTimer, 50);
+            }
+
+            // Count click
+            clicks++;
+            clicksEl.innerText = clicks;
+            
+            // Live CPS
+            let timeElapsed = (Date.now() - startTime) / 1000;
+            if(timeElapsed > 0.1) {
+                let currCps = (clicks / timeElapsed).toFixed(2);
+                cpsEl.innerText = currCps;
+            }
+        });
+
+        function updateTimer() {
+            let timeElapsed = (Date.now() - startTime) / 1000;
+            let timeLeft = duration - timeElapsed;
+
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                endGame();
+            }
+
+            timerEl.innerText = timeLeft.toFixed(1);
+        }
+
+        function endGame() {
+            clearInterval(interval);
+            isPlaying = false;
+            isEnded = true;
+            
+            mainText.innerText = 'TIME UP!';
+            subText.innerText = 'Click to Play Again';
+            
+            let finalCps = (clicks / duration).toFixed(2);
+            cpsEl.innerText = finalCps;
+            clicksEl.innerText = clicks;
+        }
+
+        function reset() {
+            clicks = 0;
+            isPlaying = false;
+            isEnded = false;
+            
+            clicksEl.innerText = '0';
+            timerEl.innerText = '10.0';
+            cpsEl.innerText = '0.00';
+            
+            mainText.innerText = 'CLICK TO START';
+            subText.innerText = 'Timer starts on first click!';
+        }
+    </script>
+</body>
+</html>
